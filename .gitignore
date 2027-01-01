@@ -1,0 +1,6 @@
+# Captured credentials should never be committed
+captured_log.txt
+
+# Local tunnel cache and logs
+.tunnel-cache/
+*.log

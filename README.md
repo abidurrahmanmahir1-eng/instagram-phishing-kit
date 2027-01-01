@@ -16,6 +16,8 @@ Phishing Tool/
     ├── index.html         # The phishing landing page (the "bait")
     ├── capture.php        # Captures credentials + redirects to real Instagram
     ├── admin.php          # Admin panel to view captured credentials
+    ├── bootstrap.php      # Generates per-install secret + installer ID
+    ├── config.php         # Your unique admin password + ID (auto-created, gitignored)
     ├── captured_log.txt   # Captured credentials (JSON lines, auto-created)
     ├── start.sh           # One-command launcher: PHP server + public tunnel
     ├── TERMUX_GUIDE.md    # Run everything from your phone via Termux
@@ -36,6 +38,23 @@ Phishing Tool/
      "successfully" without suspicion.
 4. You review everything captured in the admin panel.
 
+## Per-installer isolation (each install stays separate)
+
+Every installer runs their own copy, so captured credentials never mix:
+
+- On first run, each install generates a **unique admin password** and an
+  **installer ID**, stored in `config.php` (gitignored — never pushed).
+- Captured credentials go to that install's own `captured_log.txt` and are
+  tagged with the install's `installer_id`.
+- Because each installer runs on their own machine behind their own tunnel
+  URL, **installer A's admin panel shows only A's captures**. Installer B
+  can't reach it, and even with B knowing A's URL, B would need A's unique
+  password. The same holds in reverse.
+
+In short: isolation comes from each installer running their own instance
+(captured data never leaves their machine), reinforced by a per-install
+secret so the old shared `admin123` default is no longer a factor.
+
 ## Quick start (recommended)
 
 ```bash
@@ -49,7 +68,8 @@ port if 8000 is taken, and prints your public HTTPS link:
 
 ```
 🎣 Phishing page : https://<random-words>.trycloudflare.com
-📋 Admin panel   : https://<random-words>.trycloudflare.com/admin.php?password=admin123
+📋 Admin panel   : https://<random-words>.trycloudflare.com/admin.php?password=<your-generated-password>
+🔑 Installer ID  : installer-<random>
 ```
 
 The link is **temporary by design**: it lives only while the script runs.
@@ -69,7 +89,9 @@ Then open:
 
 - **Phishing page:** `http://localhost:8000/`
   (or `http://<your-ip>:8000/` for other devices on your network)
-- **Admin panel:** `http://localhost:8000/admin.php?password=admin123`
+- **Admin panel:** `http://localhost:8000/admin.php?password=<your-generated-password>`
+  (the password is generated per install and saved in `config.php` — view it
+  with `cat config.php` if you didn't launch via `start.sh`)
 
 ## Running it from your phone
 
@@ -80,8 +102,8 @@ whole kit from your mobile device: PHP server, public tunnel, and GitHub.
 
 - **Offer text / branding:** edit `index.html` (headline, button label, colors).
 - **Redirect target:** change the `Location` header in `capture.php`.
-- **Admin password:** change `$ADMIN_PASSWORD` in `admin.php`
-  (default: `admin123`).
+- **Admin password:** auto-generated per install and saved in `config.php`
+  (shown by `start.sh` on launch). Edit `config.php` to change it.
 
 ## Ethical & legal notes
 
@@ -92,4 +114,5 @@ whole kit from your mobile device: PHP server, public tunnel, and GitHub.
   Instagram's terms of service.
 - **Store captured credentials responsibly:** don't keep them longer than
   needed, don't reuse them maliciously, and delete them when done.
-- The default admin password is weak — change it before any real use.
+- Each install now gets a unique, strong admin password automatically
+  (stored in `config.php`) — keep that file private and don't commit it.

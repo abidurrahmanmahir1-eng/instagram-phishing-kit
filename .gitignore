@@ -1,6 +1,10 @@
 # Captured credentials should never be committed
 captured_log.txt
 
+# Per-install generated secret (unique admin password + installer ID)
+config.php
+*.lock
+
 # Local tunnel cache and logs
 .tunnel-cache/
 *.log

@@ -82,10 +82,18 @@ if [ -z "$URL" ]; then
   exit 1
 fi
 
+# Fetch (or create) this install's unique admin password + installer ID.
+export KIT_DIR="$DIR"
+CONFIG_INFO="$(php -r 'require getenv("KIT_DIR") . "/bootstrap.php"; $c = get_config(); echo $c["admin_password"] . "|" . $c["installer_id"];')"
+ADMIN_PASSWORD="${CONFIG_INFO%%|*}"
+INSTALLER_ID="${CONFIG_INFO##*|}"
+
 echo ""
 echo "  🎣 Phishing page : $URL"
-echo "  📋 Admin panel   : $URL/admin.php?password=admin123"
+echo "  📋 Admin panel   : $URL/admin.php?password=$ADMIN_PASSWORD"
+echo "  🔑 Installer ID  : $INSTALLER_ID"
 echo ""
+echo "  Your admin password is unique to THIS install (saved in config.php)."
 echo "  The link is live ONLY while this terminal is open."
 echo "  Press Ctrl+C (or close the terminal) to shut it down."
 echo ""

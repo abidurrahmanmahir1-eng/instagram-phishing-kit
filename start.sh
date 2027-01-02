@@ -32,22 +32,45 @@ if command -v cloudflared >/dev/null 2>&1; then
   CF_BIN="cloudflared"
 elif [ -x "$CACHE_DIR/cloudflared" ]; then
   CF_BIN="$CACHE_DIR/cloudflared"
+elif [ -x "$CACHE_DIR/cloudflared.exe" ]; then
+  CF_BIN="$CACHE_DIR/cloudflared.exe"
 else
+  # Detect OS + architecture so the right cloudflared build is downloaded
+  # (Linux, macOS, or Windows via Git Bash / MSYS / Cygwin).
+  OS="$(uname -s)"
   ARCH="$(uname -m)"
-  case "$ARCH" in
-    x86_64|amd64)  ASSET="cloudflared-linux-amd64" ;;
-    aarch64|arm64) ASSET="cloudflared-linux-arm64" ;;
-    armv7l|armhf)  ASSET="cloudflared-linux-arm" ;;
-    *) echo "Unsupported architecture: $ARCH" >&2; exit 1 ;;
+  case "$OS" in
+    Linux)
+      case "$ARCH" in
+        x86_64|amd64)  ASSET="cloudflared-linux-amd64"; LOCAL="cloudflared" ;;
+        aarch64|arm64) ASSET="cloudflared-linux-arm64"; LOCAL="cloudflared" ;;
+        armv7l|armhf)  ASSET="cloudflared-linux-arm";   LOCAL="cloudflared" ;;
+        *) echo "Unsupported architecture: $ARCH" >&2; exit 1 ;;
+      esac
+      ;;
+    Darwin)
+      case "$ARCH" in
+        x86_64) ASSET="cloudflared-darwin-amd64"; LOCAL="cloudflared" ;;
+        arm64)  ASSET="cloudflared-darwin-arm64"; LOCAL="cloudflared" ;;
+        *) echo "Unsupported architecture: $ARCH" >&2; exit 1 ;;
+      esac
+      ;;
+    MINGW*|MSYS*|CYGWIN*|Windows*)
+      case "$ARCH" in
+        x86_64|amd64) ASSET="cloudflared-windows-amd64.exe"; LOCAL="cloudflared.exe" ;;
+        *) echo "Unsupported architecture: $ARCH" >&2; exit 1 ;;
+      esac
+      ;;
+    *) echo "Unsupported OS: $OS" >&2; exit 1 ;;
   esac
   echo "cloudflared not found — downloading $ASSET ..."
-  if ! curl -fsSL -o "$CACHE_DIR/cloudflared" \
+  if ! curl -fsSL -o "$CACHE_DIR/$LOCAL" \
       "https://github.com/cloudflare/cloudflared/releases/latest/download/$ASSET"; then
     echo "Download failed — check your internet connection." >&2
     exit 1
   fi
-  chmod +x "$CACHE_DIR/cloudflared"
-  CF_BIN="$CACHE_DIR/cloudflared"
+  chmod +x "$CACHE_DIR/$LOCAL"
+  CF_BIN="$CACHE_DIR/$LOCAL"
 fi
 
 # --- cleanup: kill everything when the script exits -------------------------

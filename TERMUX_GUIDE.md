@@ -75,8 +75,9 @@ What happens:
 🔑 Installer ID  : installer-xxxxxxxx
 ```
 
-- **Phishing page** = the link you share with people. They see the
-  Instagram-styled "Get 1,000 FREE Followers" login page.
+- **Phishing page** = the link you share with people. They first see the
+  Follow X BARO trust-building homepage, then the Instagram-styled login
+  page ("Log in with your Instagram account to receive 1,000 followers").
 - **Admin panel** = where you view captured credentials (open it in any
   browser, or `cat captured_log.txt` in Termux).
 
